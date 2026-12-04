@@ -7,9 +7,9 @@ import { defineConfig } from 'vite'
 // the environment, the variable core's apps read through getBasePath. Run alone,
 // the app serves at / on port 8081, the URL manifest.json carries.
 //
-// BUILD_BASE_PATH=./ builds with relative asset URLs instead. The GitLab Pages
+// BUILD_BASE_PATH=./ builds with relative asset URLs instead. The GitHub Pages
 // build uses it (`bun run build:pages`): the same files then work whether Pages
-// serves the project at a path (group.gitlab.io/project/) or on a domain of its own.
+// serves the repository at a path (owner.github.io/repository/) or on a domain of its own.
 const requested = (process.env.BUILD_BASE_PATH ?? '').trim()
 const buildBasePath = requested.replace(/^\/+|\/+$/g, '')
 const base = requested === './' ? './' : buildBasePath ? `/${buildBasePath}/` : '/'

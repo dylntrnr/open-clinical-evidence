@@ -64,7 +64,7 @@ committed manifest points everything at `http://localhost:8081`, right for
 `bun run dev` on its own. Anywhere else, point it at the host that serves it:
 
 ```bash
-bun run manifest:host https://<the project's GitLab Pages address>               # the deployed app: applets and images
+bun run manifest:host https://<owner>.github.io/<repository>                     # the deployed app: applets and images
 bun run listing:base https://<box>.blitz.box:<port>/ext-open-clinical-evidence   # a blitz stack: images only
 ```
 
@@ -75,10 +75,9 @@ listing and nothing is uploaded separately.
 
 [`scripts/README.md`](scripts/README.md) has the steps. In short:
 
-- **Deploy** is GitLab Pages. `.gitlab-ci.yml` builds and publishes the app to
-  the project's Pages site on every push to `main`, so a merge to `main` is a
-  release. The site must be open to everyone (a project setting) before
-  doxy.me can frame it.
+- **Deploy** is GitHub Pages. `bun run deploy` builds the app and pushes it as
+  the repository's `gh-pages` branch, which GitHub serves. Running it is a
+  release.
 - **Publish** (`scripts/publish.ts`) puts the manifest into an environment's
   Extensions Registry. It lists the app for doxy.me's own tenants unless run
   with `--all-tenants`, and refuses a manifest that still names `localhost`.
@@ -96,7 +95,8 @@ repository.
 | Dev server | `bun run dev` (port 8081, at `/`) |
 | Typecheck, lint, tests | `bun run validate` |
 | Production build | `bun run build` (into `dist/`) |
-| The build GitLab Pages serves | `bun run build:pages` (relative asset URLs) |
+| The build GitHub Pages serves | `bun run build:pages` (relative asset URLs) |
+| Publish that build | `bun run deploy` |
 | What a publish would send | `bun run publish:dry-run` |
 
 With [blitz](https://gitlab.com/doxyme/cooks/blitz), as a workstream member:
@@ -119,7 +119,7 @@ the applets run only inside a doxy.me host, which passes them `appletId` and
 
 ## Before it ships
 
-- Its Pages site must be open to everyone, and the manifest must name that
+- GitHub Pages must be on for the repository, and the manifest must name the
   site (`scripts/README.md`, Deploy).
 - Publishing takes someone with the `extensions_admin` flag in the target
   environment. Publish for internal tenants first; every tenant waits on the
@@ -145,7 +145,7 @@ src/EvidenceFrame.tsx  the frame, its loading and slow states
 src/App.tsx            attaches to the host bridge, renders the frame
 public/listing/        icon, card and carousel images
 listing-src/           what those images were rendered from
-.gitlab-ci.yml         validate on merge requests and main; publish to GitLab Pages on main
+scripts/deploy-pages.ts  builds and pushes the site to the gh-pages branch
 scripts/manifest-host.ts  points the manifest at the host that serves the app
 scripts/publish.ts     publishes the manifest to an environment's registry (scripts/README.md)
 tests/                 bun test with happy-dom; the toolkit hook is stubbed, the engine never fetched

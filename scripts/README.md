@@ -6,34 +6,40 @@ Two separate things put this app in front of people:
 2. **Publish**: the manifest, which names that host, goes into an
    environment's Extensions Registry, with a setting for who can see it.
 
-## Deploy: GitLab Pages
+## Deploy: GitHub Pages
 
-The app is static files, and the project's own GitLab Pages site serves them,
-the way doxy.me's earlier extension samples are served
-(`doxyme.gitlab.io/code/extensions/…`). Nothing outside GitLab is involved.
+The app is static files, and the repository's own GitHub Pages site serves
+them, the way doxy.me Labs' other apps on GitHub are served
+(`dylntrnr.github.io/doxy-record-app`, for one).
 
-- `.gitlab-ci.yml` runs the `pages` job on every push to `main`: it builds
-  with relative asset URLs (`bun run build:pages`) and publishes `dist/`.
-- The site carries the two applets (`/page/index.html`, `/call/index.html`)
-  and the listing images (`/listing/…`), so the images need no separate
-  upload.
-- Production's doxy.me loads the app from that site, so **a merge to `main`
-  is a release**: what merges is live for every clinic that has the app as
-  soon as the job finishes.
+```bash
+bun run deploy
+```
+
+builds with relative asset URLs and pushes `dist/` as the `gh-pages` branch.
+GitHub then serves it at `https://<owner>.github.io/<repository>/`:
+
+- the two applets, `/page/index.html` and `/call/index.html`;
+- the listing images, `/listing/…`, so they need no separate upload.
+
+There is no pipeline: the `@doxyme` SDK installs from doxy.me's GitLab
+registry, which a GitHub runner cannot reach without a token of its own.
+Deploys are run by hand from a checkout that has the dependencies.
+
+Production's doxy.me loads the app from that site, so **a deploy is a
+release**: it is live for every clinic that has the app within about a minute.
 
 Two things about the site are settings, not code:
 
-- **It must be open to everyone.** A private project's Pages site is limited
-  to project members until someone with the Maintainer role changes
-  *Settings, General, Visibility, Pages* to **Everyone**. Until then doxy.me
-  cannot frame it: the browser is sent to a GitLab sign-in instead.
+- **Pages must be on**, serving the `gh-pages` branch (Settings, Pages). On a
+  free account that needs a public repository.
 - **Its address is the app's address.** The manifest names it; if the
-  project is renamed or moved, run `manifest:host` again and re-publish.
+  repository is renamed or moved, run `manifest:host` again and re-publish.
 
 After the first deploy, or whenever the address changes:
 
 ```bash
-bun run manifest:host https://<the Pages address>
+bun run manifest:host https://<owner>.github.io/<repository>
 ```
 
 That moves the two applet URLs and the seven listing image URLs. Commit it.

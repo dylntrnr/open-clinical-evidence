@@ -16,6 +16,7 @@
 		"manifest:host": "bun scripts/manifest-host.ts",
 		"listing:base": "bun scripts/manifest-host.ts --listing-only",
 		"build:pages": "BUILD_BASE_PATH=./ vite build",
+		"deploy": "bun scripts/deploy-pages.ts",
 		"publish:dry-run": "bun scripts/publish.ts --dry-run",
 		"publish:qa2": "bun scripts/publish.ts --env qa2",
 		"publish:staging2": "bun scripts/publish.ts --env staging2",

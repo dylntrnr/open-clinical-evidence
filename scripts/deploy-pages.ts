@@ -3,21 +3,23 @@
  *
  *   bun run deploy
  *
- * It builds with relative asset URLs (`build:pages`), then pushes the contents
- * of dist/ as the single commit of the `gh-pages` branch, which GitHub serves at
- * https://<owner>.github.io/<repository>/. Each deploy replaces the branch: the
- * source's history is on `main`, the site is only its latest build.
+ * It builds with relative asset URLs (`build:pages`) into a folder of its own,
+ * outside the checkout, then pushes that folder as the single commit of the
+ * `gh-pages` branch, which GitHub serves at https://<owner>.github.io/<repository>/.
+ * Each deploy replaces the branch: the source's history is on `main`, the site
+ * is only its latest build. dist/ is left alone, so a stack serving this
+ * checkout keeps the build it has.
  *
  * Production's doxy.me loads the app from that site, so running this is a
  * release: it is live for every clinic that has the app as soon as Pages
  * finishes, usually within a minute.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
-const dist = resolve(root, 'dist')
 
 function run(cmd: string, args: string[], cwd = root): string {
 	const r = spawnSync(cmd, args, { cwd, encoding: 'utf8' })
@@ -35,18 +37,23 @@ if (run('git', ['status', '--porcelain', '--', 'src', 'page', 'call', 'index.htm
 	process.exit(1)
 }
 
-run('bun', ['run', 'build:pages'])
-if (!existsSync(resolve(dist, 'page', 'index.html'))) {
-	console.error('deploy: the build has no page/index.html; not publishing it.')
-	process.exit(1)
-}
+const site = mkdtempSync(resolve(tmpdir(), 'open-clinical-evidence-pages-'))
+try {
+	run('bun', ['run', 'build:pages', '--outDir', site, '--emptyOutDir'])
+	for (const file of ['page/index.html', 'call/index.html', 'listing/icon.png', '.nojekyll']) {
+		if (!existsSync(resolve(site, file))) {
+			console.error(`deploy: the build has no ${file}; not publishing it.`)
+			process.exit(1)
+		}
+	}
 
-// A repository of its own inside dist/, pushed over the branch.
-rmSync(resolve(dist, '.git'), { recursive: true, force: true })
-run('git', ['init', '--quiet', '--initial-branch', 'gh-pages'], dist)
-run('git', ['add', '--all'], dist)
-run('git', ['commit', '--quiet', '--message', `Deploy ${source}`], dist)
-run('git', ['push', '--force', origin, 'gh-pages'], dist)
-rmSync(resolve(dist, '.git'), { recursive: true, force: true })
+	// A repository of its own in the build folder, pushed over the branch.
+	run('git', ['init', '--quiet', '--initial-branch', 'gh-pages'], site)
+	run('git', ['add', '--all'], site)
+	run('git', ['commit', '--quiet', '--message', `Deploy ${source}`], site)
+	run('git', ['push', '--force', origin, 'gh-pages'], site)
+} finally {
+	rmSync(site, { recursive: true, force: true })
+}
 
 console.log(`Published the build of ${source} to the gh-pages branch of ${origin}`)

@@ -16,8 +16,9 @@ them, the way doxy.me Labs' other apps on GitHub are served
 bun run deploy
 ```
 
-builds with relative asset URLs and pushes `dist/` as the `gh-pages` branch.
-GitHub then serves it at `https://<owner>.github.io/<repository>/`:
+builds with relative asset URLs, in a folder of its own so `dist/` is left
+alone, and pushes that build as the `gh-pages` branch. GitHub then serves it at
+`https://<owner>.github.io/<repository>/`:
 
 - the two applets, `/page/index.html` and `/call/index.html`;
 - the listing images, `/listing/…`, so they need no separate upload.

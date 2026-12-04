@@ -52,20 +52,37 @@ The engine must allow being framed (no `X-Frame-Options: DENY`, no
 ## Listing
 
 `manifest.json` carries the catalogue entry: title, descriptions, icon, card
-and three carousel images. The images are in `public/listing/`; what they were
+and three carousel images. Its `category` is `Prototype`, which puts the app on
+the App Library's Prototypes tab. The images are in `public/listing/`; what they were
 made from is in `listing-src/` (the icon is `public/listing/icon.svg`, the card
 and the carousel are HTML pages rendered at 884 × 740 and 1600 × 900, the
 carousel over real screenshots of the app in `listing-src/shots/`).
 
 doxy.me rebases an applet's `localhost` URL onto wherever the app is served,
-but not image URLs, which must be absolute. The committed manifest points them
-at `http://localhost:8081/listing/…`, right for `bun run dev` on its own.
-Anywhere else, point them at the host that serves them:
+but not image URLs, which must be absolute. Until the app has a public home the
+committed manifest points everything at `http://localhost:8081`, right for
+`bun run dev` on its own. Anywhere else, point it at the host that serves it:
 
 ```bash
-bun run listing:base https://<box>.blitz.box:<port>/ext-open-clinical-evidence   # a blitz stack
-bun run listing:base https://files.doxy.me/…                                    # once uploaded
+bun run manifest:host https://<name>.convex.site                                 # the deployed app: applets and images
+bun run listing:base https://<box>.blitz.box:<port>/ext-open-clinical-evidence   # a blitz stack: images only
 ```
+
+The build carries the images (`/listing/…`), so the deployed app serves its own
+listing and nothing is uploaded separately.
+
+## Deploying and publishing
+
+[`scripts/README.md`](scripts/README.md) has the steps. In short:
+
+- **Deploy** puts the build on a Convex deployment (`convex/` only serves
+  files). `.gitlab-ci.yml` does it on every merge to `main` once the project
+  has a `CONVEX_DEPLOY_KEY` variable, so a merge to `main` is a release.
+- **Publish** (`scripts/publish.ts`) puts the manifest into an environment's
+  Extensions Registry. It lists the app for doxy.me's own tenants unless run
+  with `--all-tenants`, and refuses a manifest that still names `localhost`.
+
+Neither has been run: the app has no GitLab project or Convex project yet.
 
 ## Running it
 
@@ -80,6 +97,7 @@ repository.
 | Dev server | `bun run dev` (port 8081, at `/`) |
 | Typecheck, lint, tests | `bun run validate` |
 | Production build | `bun run build` (into `dist/`) |
+| What a publish would send | `bun run publish:dry-run` |
 
 With [blitz](https://gitlab.com/doxyme/cooks/blitz), as a workstream member:
 `blitz <workstream> up` installs it, serves it under
@@ -101,9 +119,15 @@ the applets run only inside a doxy.me host, which passes them `appletId` and
 
 ## Before it ships
 
-- The manifest must be registered in the Extensions Registry by an engineer.
-- The listing images need a permanent home (the file service), and the
-  manifest their final URLs.
+- It needs a GitLab project, a team-owned Convex project and its deploy key,
+  and the manifest pointed at the deployed host (`scripts/README.md`, One-time
+  setup).
+- Publishing takes someone with the `extensions_admin` flag in the target
+  environment. Publish for internal tenants first; every tenant waits on the
+  engine review below.
+- The engine, not this app, needs a privacy and security review before
+  customers see it: what it logs and stores, who can call it, and the answer
+  defects listed in `scripts/README.md`.
 - The engine is light-themed; in the dark call layout the panel reads as a
   light sheet beside the video.
 - The app is decision support for clinicians. The engine shows the notice
@@ -122,7 +146,10 @@ src/EvidenceFrame.tsx  the frame, its loading and slow states
 src/App.tsx            attaches to the host bridge, renders the frame
 public/listing/        icon, card and carousel images
 listing-src/           what those images were rendered from
-scripts/listing-base.ts  repoints the manifest's image URLs
+convex/                the static host: serves the build and /manifest.json, nothing else
+.gitlab-ci.yml         validate on merge requests and main; deploy to production on main
+scripts/manifest-host.ts  points the manifest at the host that serves the app
+scripts/publish.ts     publishes the manifest to an environment's registry (scripts/README.md)
 tests/                 bun test with happy-dom; the toolkit hook is stubbed, the engine never fetched
 ```
 

@@ -1,7 +1,7 @@
 {
 	"name": "@doxyme/open-clinical-evidence",
 	"title": "Open Clinical Evidence",
-	"category": "Library",
+	"category": "Prototype",
 	"capabilities": [
 		{
 			"type": "page-applet",

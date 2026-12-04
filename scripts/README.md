@@ -6,42 +6,37 @@ Two separate things put this app in front of people:
 2. **Publish**: the manifest, which names that host, goes into an
    environment's Extensions Registry, with a setting for who can see it.
 
-Neither has been run yet. Both follow the reference standalone app,
-`doxyme/cooks/everybody-gets-a-hat`.
+## Deploy: GitLab Pages
 
-## One-time setup
+The app is static files, and the project's own GitLab Pages site serves them,
+the way doxy.me's earlier extension samples are served
+(`doxyme.gitlab.io/code/extensions/…`). Nothing outside GitLab is involved.
 
-Someone with the access does each of these once:
+- `.gitlab-ci.yml` runs the `pages` job on every push to `main`: it builds
+  with relative asset URLs (`bun run build:pages`) and publishes `dist/`.
+- The site carries the two applets (`/page/index.html`, `/call/index.html`)
+  and the listing images (`/listing/…`), so the images need no separate
+  upload.
+- Production's doxy.me loads the app from that site, so **a merge to `main`
+  is a release**: what merges is live for every clinic that has the app as
+  soon as the job finishes.
 
-1. **A GitLab project** for this repository, then `git remote add origin …`
-   and `git push -u origin main`.
-2. **A Convex project** owned by a team, not a person. It gets two
-   deployments, dev and production; the production one's address is the app's
-   public home, `https://<name>.convex.site`.
-3. **`CONVEX_DEPLOY_KEY`** in the GitLab project's CI/CD variables: the
-   production deploy key from the Convex dashboard, protected and masked. The
-   deploy job appears in pipelines once it is set.
-4. **Point the manifest at the deployed host** and commit it:
+Two things about the site are settings, not code:
 
-   ```bash
-   bun run manifest:host https://<name>.convex.site
-   ```
+- **It must be open to everyone.** A private project's Pages site is limited
+  to project members until someone with the Maintainer role changes
+  *Settings, General, Visibility, Pages* to **Everyone**. Until then doxy.me
+  cannot frame it: the browser is sent to a GitLab sign-in instead.
+- **Its address is the app's address.** The manifest names it; if the
+  project is renamed or moved, run `manifest:host` again and re-publish.
 
-   That moves the two applets and the seven listing image URLs. The images
-   are served from the same host as the app (`/listing/…`), so they need no
-   separate upload.
+After the first deploy, or whenever the address changes:
 
-## Deploy
+```bash
+bun run manifest:host https://<the Pages address>
+```
 
-| | |
-|---|---|
-| Production | automatic on every merge to `main` (`.gitlab-ci.yml`); by hand, `bun run deploy:prod` with `CONVEX_DEPLOY_KEY` set |
-| Dev deployment | `bun run deploy:dev`, after `bunx convex dev` has linked your checkout to the project |
-
-A deploy pushes the Convex functions (`convex/`, which only serve files),
-builds with Vite and uploads `dist/`. Production's doxy.me loads the app from
-that host, so **a merge to `main` is a release**: what merges is live for
-every clinic that has the app, as soon as the job finishes.
+That moves the two applet URLs and the seven listing image URLs. Commit it.
 
 ## Publish
 
@@ -81,6 +76,12 @@ and publish again to move it.
 
 The script refuses a manifest that still names `localhost` or a blitz box:
 the registry would hand those addresses to every clinic's browser.
+
+The Labs team's registry tool does the same job in a browser, for anyone who
+would rather paste the manifest than run a script:
+<https://extension-registry-mgmt.doxymelabs.dev/> (production), with
+`-staging2` and `-qa2` variants. Its README is in
+`doxyme/teams/labs/extensions_registry_management_gui`.
 
 ### Auth
 

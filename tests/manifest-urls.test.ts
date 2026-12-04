@@ -5,7 +5,7 @@ import { localOnlyUrls, rehost } from '../scripts/manifest-urls'
 // Wherever the manifest on disk points today, the tests start from the same place.
 const onDisk = await Bun.file(new URL('../manifest.json', import.meta.url)).text()
 const committed = rehost(onDisk, 'http://localhost:8081').text
-const HOST = 'https://calm-otter-123.convex.site'
+const HOST = 'https://doxyme.gitlab.io/cooks/open-clinical-evidence'
 
 describe('rehost', () => {
 	it('moves the applets and the listing images to the deployed host', () => {

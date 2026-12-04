@@ -1,10 +1,9 @@
-# Checks every merge request and main; each merge to main deploys the app to its
-# production host on Convex. What production's doxy.me loads is that host, so a
-# merge to main is a release: review is the gate.
+# Checks every merge request and main; each merge to main publishes the build to
+# this project's GitLab Pages site, the app's public home. What production's
+# doxy.me loads is that site, so a merge to main is a release: review is the gate.
 #
-# Debian, not Alpine (musl makes the linter far slower). Node is here because
-# the static-hosting uploader shells out to npx; bun is pinned to the version
-# that wrote bun.lock.
+# Debian, not Alpine (musl makes the linter far slower). bun is pinned to the
+# version that wrote bun.lock.
 image: node:24-slim
 
 stages: [validate, deploy]
@@ -26,17 +25,15 @@ validate:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - bun run validate
-    - bun run build
 
-# Needs CONVEX_DEPLOY_KEY: a protected, masked CI variable holding the production
-# deploy key of the Convex project that hosts this app. Until it is set the job
-# does not exist, so a new project's first pipelines stay green.
-deploy:
+# The job named `pages` is the one GitLab publishes. The build uses relative
+# asset URLs, so it works at whatever address Pages gives the project.
+pages:
   stage: deploy
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CONVEX_DEPLOY_KEY
-  resource_group: production
-  environment:
-    name: production
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
-    - bun run deploy:prod
+    - bun run build:pages
+    - echo "Published to $CI_PAGES_URL"
+  pages:
+    publish: dist

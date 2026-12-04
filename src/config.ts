@@ -18,6 +18,3 @@ export const SLOW_LOAD_MS = 12_000
  * own query string to an applet URL, so a surface is told apart by its path.
  */
 export type Surface = 'page' | 'call'
-
-export const SAFETY_NOTICE =
-	'Clinician decision support only. Verify all citations and dosing independently. This is not a medical device.'

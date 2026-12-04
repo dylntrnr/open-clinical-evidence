@@ -9,7 +9,7 @@ mock.module('@doxyme/extensions-toolkit-react', () => ({
 }))
 
 const { App } = await import('../src/App')
-const { ENGINE_URL, SAFETY_NOTICE } = await import('../src/config')
+const { ENGINE_URL } = await import('../src/config')
 const DEPLOYED_ENGINE = 'https://open-clinical-evidence-880975164373.us-central1.run.app/'
 const { StandalonePreview } = await import('../src/StandalonePreview')
 
@@ -38,14 +38,18 @@ describe('App', () => {
 		expect(screen.queryByText(/loading open clinical evidence/i)).toBeNull()
 	})
 
-	it('keeps the safety notice in view beside a call, where the engine hides its own', () => {
-		render(<App surface="call" />)
-		expect(screen.getByText(SAFETY_NOTICE)).toBeTruthy()
+	it('draws nothing of its own once the engine is in, on either surface', () => {
+		for (const surface of ['page', 'call'] as const) {
+			const { container, unmount } = render(<App surface={surface} />)
+			fireEvent.load(engine())
+			expect(container.textContent).toBe('')
+			unmount()
+		}
 	})
 
-	it('leaves the notice to the engine on the full page', () => {
-		render(<App surface="page" />)
-		expect(screen.queryByText(SAFETY_NOTICE)).toBeNull()
+	it('names the decision-support limits in the call panel header', () => {
+		const frame = manifest.capabilities.find((c) => c.type === 'call-frame-applet')
+		expect(JSON.stringify(frame)).toContain('Verify all citations and dosing independently')
 	})
 })
 

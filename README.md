@@ -12,8 +12,7 @@ doxy.me's Google Cloud infrastructure, at
     https://open-clinical-evidence-880975164373.us-central1.run.app/
 
 This repository is the wrapper, not the engine. The app frames that URL and
-adds nothing to it but a loading state, a way out when the engine is slow, and
-a safety notice under the in-call panel.
+adds nothing to it but a loading state and a way out when the engine is slow.
 
 ## What it adds to doxy.me
 
@@ -22,7 +21,7 @@ a safety notice under the in-call panel.
 | Dashboard sidebar, Apps menu | `sidebar-menu-control` | "Clinical Evidence", which opens the full page |
 | A page of its own | `page-applet` (`page/index.html`) | The engine, full size |
 | Apps dock in a call | `apps-dock-control` | "Clinical Evidence", which opens the panel |
-| Beside the video | `call-frame-applet` (`call/index.html`, `LeftHalf`) | The engine in the left half of the call, the notice under it |
+| Beside the video | `call-frame-applet` (`call/index.html`, `LeftHalf`) | The engine in the left half of the call |
 
 Both applets are the provider's. Nothing is attached on the patient's side.
 
@@ -107,17 +106,19 @@ the applets run only inside a doxy.me host, which passes them `appletId` and
   manifest their final URLs.
 - The engine is light-themed; in the dark call layout the panel reads as a
   light sheet beside the video.
-- The app is decision support for clinicians. The notice it shows says so:
-  "Clinician decision support only. Verify all citations and dosing
-  independently. This is not a medical device."
+- The app is decision support for clinicians. The engine shows the notice
+  itself at every width ("Clinician decision support only. Verify all
+  citations and dosing independently. This is not a medical device."), the
+  call panel's header repeats it in its info tooltip, and the listing says it.
+  The app adds no notice of its own.
 
 ## Layout
 
 ```
 manifest.json          the app as doxy.me sees it: capabilities and listing
 page/, call/           one HTML entry per applet; the host appends its own query string, so a surface is its path
-src/config.ts          the engine's address and the notice text
-src/EvidenceFrame.tsx  the frame, its loading and slow states, the in-call notice
+src/config.ts          the engine's address
+src/EvidenceFrame.tsx  the frame, its loading and slow states
 src/App.tsx            attaches to the host bridge, renders the frame
 public/listing/        icon, card and carousel images
 listing-src/           what those images were rendered from

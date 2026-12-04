@@ -1,7 +1,6 @@
 /*
  * The wrapper draws almost nothing: the engine fills the frame. These few rules
- * cover the moment before it has loaded, the way out when it does not, and the
- * notice strip under the in-call panel. Colours follow the doxy.me V2 palette
+ * cover the moment before it has loaded and the way out when it does not. Colours follow the doxy.me V2 palette
  * the engine itself uses, so the two read as one product.
  */
 :root {
@@ -13,8 +12,6 @@
 	--oce-link: #148080;
 	--oce-ink: #232323;
 	--oce-ink-soft: #515151;
-	--oce-notice-bg: #ffefd2;
-	--oce-notice-ink: #5a3d00;
 	--oce-font:
 		"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 }
@@ -144,33 +141,7 @@ body {
 	border-color: var(--oce-border);
 }
 
-.oce-button:focus-visible,
-.oce-notice a:focus-visible {
+.oce-button:focus-visible {
 	outline: 3px solid rgba(102, 204, 204, 0.6);
 	outline-offset: 2px;
-}
-
-.oce-notice {
-	flex: 0 0 auto;
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	justify-content: space-between;
-	padding: 8px 12px;
-	border-top: 1px solid var(--oce-border);
-	background: var(--oce-notice-bg);
-	color: var(--oce-notice-ink);
-	font-size: 12px;
-	line-height: 16px;
-}
-
-.oce-notice p {
-	margin: 0;
-}
-
-.oce-notice a {
-	flex: 0 0 auto;
-	color: inherit;
-	font-weight: 600;
-	white-space: nowrap;
 }

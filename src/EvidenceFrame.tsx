@@ -1,13 +1,15 @@
 import type { JSX } from 'react'
 import { useEffect, useState } from 'react'
-import { ENGINE_URL, SAFETY_NOTICE, SLOW_LOAD_MS, type Surface } from './config'
+import { ENGINE_URL, SLOW_LOAD_MS, type Surface } from './config'
 
 type LoadState = 'loading' | 'slow' | 'ready'
 
 /**
  * The engine in its own frame, filling the applet. The app passes it nothing:
  * no patient, visit or account data crosses from doxy.me into the engine, which
- * sees only what the clinician types there.
+ * sees only what the clinician types there. The app draws nothing over it once
+ * it has loaded: the engine carries its own decision-support notice at every
+ * width, and a second one from the app only took room from a small call panel.
  *
  * A frame on another origin cannot say why it failed to load, so the only
  * signal is time: once SLOW_LOAD_MS pass without a `load` event the cover
@@ -72,14 +74,6 @@ export function EvidenceFrame({ surface }: { surface: Surface }): JSX.Element {
 					)}
 				</div>
 			</div>
-			{surface === 'call' ? (
-				<footer className="oce-notice">
-					<p>{SAFETY_NOTICE}</p>
-					<a href={ENGINE_URL} target="_blank" rel="noreferrer">
-						Open in a new tab
-					</a>
-				</footer>
-			) : null}
 		</div>
 	)
 }

@@ -1,0 +1,24 @@
+{
+	"name": "@doxyme/open-clinical-evidence",
+	"title": "Open Clinical Evidence",
+	"category": "Library",
+	"capabilities": [
+		{
+			"type": "dashboard-applet",
+			"name": "@doxyme/open-clinical-evidence-dashboard",
+			"url": "http://localhost:8081/index.html",
+			"attach": true
+		}
+	],
+	"metadata": {
+		"title": "Open Clinical Evidence",
+		"developerName": "doxy.me",
+		"shortDescription": "A new doxy.me app, started from the blitz app template.",
+		"overviewDescription": [
+			{
+				"title": "Overview",
+				"content": "A placeholder dashboard applet. Replace this description, and src/App.tsx, with what the app does."
+			}
+		]
+	}
+}

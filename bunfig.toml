@@ -1,0 +1,23 @@
+telemetry = false
+
+[install]
+# Supply-chain cooldown: don't pull versions newer than 7 days (matches hotpot).
+minimumReleaseAge = 604800 # 7 days in seconds
+# First-party doxyme packages follow their own release cadence — skip the cooldown.
+minimumReleaseAgeExcludes = [
+  "@doxyme/extensions-toolkit-react",
+  "@doxyme/extensions-toolkit",
+  "@doxyme/extensions-common",
+]
+
+# The @doxyme SDK comes from the GitLab npm registry (doxyme-core, project 47790772).
+# GITLAB_NPM_TOKEN is read from the shell; it is never written down here.
+[install.scopes]
+"@doxyme" = { url = "https://gitlab.com/api/v4/projects/47790772/packages/npm/", token = "$GITLAB_NPM_TOKEN" }
+
+[test]
+coverageSkipTestFiles = true
+preload = ["./tests/setup.ts"]
+
+[test.reporter]
+dots = true

@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -12,5 +13,16 @@ export default defineConfig({
 	plugins: [react()],
 	server: { port: 8081, strictPort: true },
 	preview: { port: 8081, strictPort: true },
-	build: { outDir: 'dist', sourcemap: true },
+	build: {
+		outDir: 'dist',
+		sourcemap: true,
+		// One HTML entry per surface the manifest declares, plus the plain page at /.
+		rollupOptions: {
+			input: {
+				index: resolve(import.meta.dirname, 'index.html'),
+				page: resolve(import.meta.dirname, 'page/index.html'),
+				call: resolve(import.meta.dirname, 'call/index.html'),
+			},
+		},
+	},
 })

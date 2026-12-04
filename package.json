@@ -3,7 +3,7 @@
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
-	"description": "A doxy.me extension app that blitz runs as a workstream member.",
+	"description": "Open Clinical Evidence for doxy.me: the free, open clinical evidence engine, in the dashboard and beside the call.",
 	"scripts": {
 		"dev": "vite",
 		"build": "vite build",
@@ -12,7 +12,8 @@
 		"lint": "biome check . --write",
 		"lint:check": "biome check .",
 		"test": "bun test",
-		"validate": "bun run typecheck && bun run lint:check && bun run test"
+		"validate": "bun run typecheck && bun run lint:check && bun run test",
+		"listing:base": "bun scripts/listing-base.ts"
 	},
 	"dependencies": {
 		"@doxyme/extensions-toolkit": "^1.6.0",

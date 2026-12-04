@@ -4,21 +4,105 @@
 	"category": "Library",
 	"capabilities": [
 		{
-			"type": "dashboard-applet",
-			"name": "@doxyme/open-clinical-evidence-dashboard",
-			"url": "http://localhost:8081/index.html",
-			"attach": true
+			"type": "page-applet",
+			"name": "@doxyme/open-clinical-evidence-page",
+			"url": "http://localhost:8081/page/index.html",
+			"permissions": ["clipboard-write"]
+		},
+		{
+			"type": "sidebar-menu-control",
+			"label": "Clinical Evidence",
+			"icon": "http://localhost:8081/listing/icon.png",
+			"messages": [
+				{
+					"class": "Action",
+					"type": "page-applet:open",
+					"payload": { "configName": "@doxyme/open-clinical-evidence-page" }
+				}
+			]
+		},
+		{
+			"type": "call-frame-applet",
+			"name": "@doxyme/open-clinical-evidence-call",
+			"url": "http://localhost:8081/call/index.html",
+			"layout": "LeftHalf",
+			"permissions": ["clipboard-write"],
+			"header": {
+				"title": "Clinical Evidence",
+				"infoIcon": {
+					"title": "Clinician decision support only. Verify all citations and dosing independently."
+				},
+				"onClose": [
+					{
+						"class": "Action",
+						"type": "call-frame-applet:detach",
+						"payload": "@doxyme/open-clinical-evidence-call"
+					}
+				]
+			}
+		},
+		{
+			"type": "apps-dock-control",
+			"label": "Clinical Evidence",
+			"icon": "http://localhost:8081/listing/icon.png",
+			"messages": [
+				{
+					"class": "Action",
+					"type": "call-frame-applet:attach",
+					"payload": "@doxyme/open-clinical-evidence-call"
+				}
+			]
 		}
 	],
 	"metadata": {
 		"title": "Open Clinical Evidence",
-		"developerName": "doxy.me",
-		"shortDescription": "A new doxy.me app, started from the blitz app template.",
+		"icon": "http://localhost:8081/listing/icon.png",
+		"cardMedia": "http://localhost:8081/listing/card.png",
+		"media": [
+			{
+				"type": "image",
+				"url": "http://localhost:8081/listing/media-1-answers.png",
+				"altText": "A clinical question answered inside doxy.me, with the cited PubMed sources listed beside the answer."
+			},
+			{
+				"type": "image",
+				"url": "http://localhost:8081/listing/media-2-guidelines.png",
+				"altText": "The guidelines screen, where a hospital or clinic protocol is added so it is cited alongside the literature."
+			},
+			{
+				"type": "image",
+				"url": "http://localhost:8081/listing/media-3-calculators.png",
+				"altText": "Point-of-care calculators: CHA2DS2-VASc, the Wells score for pulmonary embolism and Cockcroft-Gault creatinine clearance."
+			}
+		],
+		"shortDescription": "Ask a clinical question and get an answer grounded in PubMed, FDA drug labels and your own guidelines, with every source cited. Free and open: no pharma ads, no paywalls.",
 		"overviewDescription": [
 			{
-				"title": "Overview",
-				"content": "A placeholder dashboard applet. Replace this description, and src/App.tsx, with what the app does."
+				"title": "Answers you can trace",
+				"content": "Ask a clinical question in plain language. Open Clinical Evidence grounds every answer in full PubMed abstracts, open-access PMC full text and official FDA/DailyMed drug labels, and lists the sources it cited so you can check them yourself."
+			},
+			{
+				"title": "Free and open",
+				"content": "Zero pharma ads. Zero paywalls. Zero black boxes. Answers are synthesized by Google's open MedGemma 2 26B MoE model, running on doxy.me's own Google Cloud infrastructure."
+			},
+			{
+				"title": "Your protocols, next to the literature",
+				"content": "Add your hospital or clinic guidelines from a PDF or text file. Active protocols are cited alongside the published evidence."
+			},
+			{
+				"title": "Built for the visit",
+				"content": "Open it from your dashboard between patients, or beside the video during a call. Follow-up questions keep the case in context, and point-of-care calculators (CHA₂DS₂-VASc, Wells score for PE, Cockcroft-Gault) are a click away."
+			},
+			{
+				"title": "Decision support, not a diagnosis",
+				"content": "For clinicians only. Verify all citations and dosing independently. This is not a medical device."
 			}
-		]
+		],
+		"developerName": "doxy.me",
+		"urls": {
+			"developerUrl": "https://doxy.me/",
+			"privacyPolicyUrl": "https://doxy.me/en/privacy-policy/",
+			"termsOfServiceUrl": "https://doxy.me/en/terms-of-service/"
+		}
 	}
 }

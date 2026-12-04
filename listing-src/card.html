@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>card.png · 884 × 740</title>
+		<style>
+			* { box-sizing: border-box; }
+			html, body { margin: 0; }
+			body {
+				width: 884px; height: 740px; overflow: hidden; position: relative;
+				font-family: 'Inter', sans-serif; color: #0d5f5f;
+				background:
+					radial-gradient(900px 620px at 62% 30%, #e3f4f2 0%, #f1f9f8 55%, #fbfdfd 100%);
+			}
+			.sheet {
+				position: absolute; left: 250px; top: -40px; width: 470px; height: 470px;
+				background: #fff; border: 2px solid #9fdcd9; border-radius: 28px; padding: 96px 44px 0;
+			}
+			.sheet.back { left: 330px; top: -90px; width: 500px; height: 470px; background: #eaf6f5; border-color: #b7e4e1; }
+			.line { height: 16px; border-radius: 4px; background: #cfe6e4; margin-bottom: 26px; display: flex; gap: 10px; }
+			.row { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+			.row .line { margin: 0; flex: 0 0 auto; }
+			.cite {
+				flex: 0 0 auto; height: 26px; min-width: 34px; padding: 0 8px; border-radius: 8px;
+				background: #66cccc; color: #012f33; font-size: 15px; font-weight: 600;
+				display: inline-flex; align-items: center; justify-content: center;
+			}
+			.chip {
+				position: absolute; height: 68px; padding: 0 28px; border-radius: 22px;
+				display: flex; align-items: center; gap: 12px;
+				background: #d5efed; border: 1.5px solid #8fd6d2; color: #148080;
+				font-size: 24px; font-weight: 600; letter-spacing: -0.01em;
+			}
+			.dot { width: 12px; height: 12px; border-radius: 50%; background: #40bfbf; }
+			.cta {
+				position: absolute; left: 404px; top: 392px; height: 108px; padding: 0 44px; border-radius: 30px;
+				background: #66cccc; border: 2px solid #40bfbf; color: #012f33;
+				font-size: 36px; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: center;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="sheet back"></div>
+		<div class="sheet">
+			<div class="line" style="width: 100%"></div>
+			<div class="row"><div class="line" style="width: 250px"></div><span class="cite">1</span></div>
+			<div class="line" style="width: 82%"></div>
+			<div class="row"><div class="line" style="width: 190px"></div><span class="cite">2</span><span class="cite">3</span></div>
+			<div class="line" style="width: 94%"></div>
+			<div class="line" style="width: 70%"></div>
+		</div>
+		<div class="chip" style="left: 96px; top: 88px"><span class="dot"></span>PubMed</div>
+		<div class="chip" style="left: 58px; top: 196px"><span class="dot"></span>FDA drug labels</div>
+		<div class="chip" style="left: 120px; top: 304px"><span class="dot"></span>Your guidelines</div>
+		<div class="cta">Synthesize evidence</div>
+	</body>
+</html>

@@ -2,7 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import manifest from '../manifest.json'
 import { App } from './App'
+import type { Surface } from './config'
 import { StandalonePreview } from './StandalonePreview'
+import './styles.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Root element #root not found')
@@ -14,6 +16,12 @@ if (!root) throw new Error('Root element #root not found')
 const params = new URLSearchParams(window.location.search)
 const isEmbedded = params.has('appletId')
 
+// Each entry page names its surface on <body>: page/index.html the full page
+// opened from the dashboard sidebar, call/index.html the panel beside a call.
+const surface: Surface = document.body.dataset.surface === 'call' ? 'call' : 'page'
+
 document.title = manifest.title
 
-createRoot(root).render(<StrictMode>{isEmbedded ? <App /> : <StandalonePreview />}</StrictMode>)
+createRoot(root).render(
+	<StrictMode>{isEmbedded ? <App surface={surface} /> : <StandalonePreview />}</StrictMode>,
+)

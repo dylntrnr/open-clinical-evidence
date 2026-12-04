@@ -1,0 +1,176 @@
+/*
+ * The wrapper draws almost nothing: the engine fills the frame. These few rules
+ * cover the moment before it has loaded, the way out when it does not, and the
+ * notice strip under the in-call panel. Colours follow the doxy.me V2 palette
+ * the engine itself uses, so the two read as one product.
+ */
+:root {
+	--oce-bg: #f5f5f5;
+	--oce-surface: #ffffff;
+	--oce-border: #e1e1e1;
+	--oce-brand: #66cccc;
+	--oce-brand-hover: #40bfbf;
+	--oce-link: #148080;
+	--oce-ink: #232323;
+	--oce-ink-soft: #515151;
+	--oce-notice-bg: #ffefd2;
+	--oce-notice-ink: #5a3d00;
+	--oce-font:
+		"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+	height: 100%;
+	margin: 0;
+}
+
+body {
+	background: var(--oce-bg);
+	color: var(--oce-ink);
+	font-family: var(--oce-font);
+	font-size: 14px;
+	line-height: 20px;
+	-webkit-font-smoothing: antialiased;
+}
+
+.oce-shell {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	/* Where the host sizes the frame to its content (narrow windows), keep a usable height. */
+	min-height: 640px;
+}
+
+.oce-shell[data-surface="call"] {
+	min-height: 0;
+}
+
+.oce-stage {
+	position: relative;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.oce-engine {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	background: var(--oce-bg);
+}
+
+.oce-cover {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding: 24px;
+	background: var(--oce-bg);
+	text-align: center;
+}
+
+/* The cover stays mounted (it is the live region) and steps aside once the engine is in. */
+.oce-cover[data-state="ready"] {
+	display: none;
+}
+
+.oce-spinner {
+	width: 28px;
+	height: 28px;
+	border: 3px solid var(--oce-border);
+	border-top-color: var(--oce-brand);
+	border-radius: 50%;
+	animation: oce-spin 800ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.oce-spinner {
+		animation-duration: 2400ms;
+	}
+}
+
+@keyframes oce-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.oce-cover-title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.oce-cover-text {
+	margin: 0;
+	max-width: 360px;
+	color: var(--oce-ink-soft);
+}
+
+.oce-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+}
+
+.oce-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 44px;
+	padding: 0 18px;
+	border: 1px solid rgba(0, 0, 0, 0.08);
+	border-radius: 8px;
+	background: var(--oce-brand);
+	color: var(--oce-ink);
+	font: inherit;
+	font-weight: 500;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.oce-button:hover {
+	background: var(--oce-brand-hover);
+}
+
+.oce-button[data-variant="quiet"] {
+	background: var(--oce-surface);
+	border-color: var(--oce-border);
+}
+
+.oce-button:focus-visible,
+.oce-notice a:focus-visible {
+	outline: 3px solid rgba(102, 204, 204, 0.6);
+	outline-offset: 2px;
+}
+
+.oce-notice {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	justify-content: space-between;
+	padding: 8px 12px;
+	border-top: 1px solid var(--oce-border);
+	background: var(--oce-notice-bg);
+	color: var(--oce-notice-ink);
+	font-size: 12px;
+	line-height: 16px;
+}
+
+.oce-notice p {
+	margin: 0;
+}
+
+.oce-notice a {
+	flex: 0 0 auto;
+	color: inherit;
+	font-weight: 600;
+	white-space: nowrap;
+}

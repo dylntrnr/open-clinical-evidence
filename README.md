@@ -1,47 +1,79 @@
 # Open Clinical Evidence
 
-A doxy.me extension app that lives in its own repository and that
-[blitz](https://gitlab.com/doxyme/cooks/blitz) runs as a workstream member:
-a Vite + React frontend on the `@doxyme` extensions SDK, one placeholder
-`dashboard-applet`, tests under `bun test`, nothing else. Its manifest names
-it `@doxyme/open-clinical-evidence`. Until its author replaces the placeholder it
-is the tree of [doxyme/cooks/blitz-app-template](https://gitlab.com/doxyme/cooks/blitz-app-template),
-blitz's app template, as `blitz <workstream> app create <slug>` copies and
-renames it.
+A doxy.me app that puts the Open Clinical Evidence engine inside doxy.me: in
+the provider's dashboard, and beside the video during a call.
 
-## Starting an app from the template
+The engine is doxy.me's free, open clinical evidence service. It answers a
+clinical question with a synthesis grounded in PubMed abstracts, open-access
+PMC full text, FDA/DailyMed drug labels and the clinic's own guidelines, and
+lists what it cited. It runs Google's open MedGemma 2 26B MoE model on
+doxy.me's Google Cloud infrastructure, at
+
+    https://open-clinical-evidence-880975164373.us-central1.run.app/
+
+This repository is the wrapper, not the engine. The app frames that URL and
+adds nothing to it but a loading state, a way out when the engine is slow, and
+a safety notice under the in-call panel.
+
+## What it adds to doxy.me
+
+| Where | Capability | What the provider sees |
+|-------|------------|------------------------|
+| Dashboard sidebar, Apps menu | `sidebar-menu-control` | "Clinical Evidence", which opens the full page |
+| A page of its own | `page-applet` (`page/index.html`) | The engine, full size |
+| Apps dock in a call | `apps-dock-control` | "Clinical Evidence", which opens the panel |
+| Beside the video | `call-frame-applet` (`call/index.html`, `LeftHalf`) | The engine in the left half of the call, the notice under it |
+
+Both applets are the provider's. Nothing is attached on the patient's side.
+
+## What crosses into the engine
+
+Nothing from doxy.me. The app declares no `receive-context`, `visit`,
+`storage` or token capability, reads nothing from the host, and loads the
+engine with `referrerpolicy="no-referrer"`. The engine sees what the clinician
+types into it, and keeps its settings and saved guidelines in its own browser
+storage on its own origin.
+
+That makes the engine, not this app, the place to settle the questions a
+production listing needs answered: what it logs, where free-text questions
+that may describe a patient are stored, and under which agreement it runs.
+
+## Changing the engine it wraps
+
+`src/config.ts` holds the address. `VITE_EVIDENCE_ENGINE_URL` overrides it at
+build or dev time, for a staging engine say:
 
 ```bash
-blitz <workstream> app create <slug>
+VITE_EVIDENCE_ENGINE_URL=https://staging.example/ bun run dev
 ```
 
-is the normal way. Blitz takes the template's tree at its default branch,
-renames the template's scoped name, its title and its bare name to yours in
-`manifest.json`, `package.json` and this README, commits it once on `main` at
-`<workstream>/apps/<slug>`, and runs it on the next `blitz <workstream> up`
-like any member: dependencies installed from `bun.lock`, the dev server on
-the stack's origin under `/ext-<slug>/`, registered in the stack's registry
-where api-core runs and sideloaded into the frontend where it does not. The
-new repository has no remote: make an empty GitLab project for it, then
-`git remote add origin …` and `git push -u origin main`.
+The engine must allow being framed (no `X-Frame-Options: DENY`, no
+`frame-ancestors` that leaves doxy.me out).
 
-Then replace the placeholder: `src/App.tsx` is what the doxy.me host embeds,
-`manifest.json` says what the app is (its applet type, capabilities, listing
-metadata). What blitz asks of an app repository is in blitz's `CONTRACT.md`
-§ Apps from their own repos, and an app stays runnable in blitz as long as it
-keeps to it: `manifest.json` at the root with a string `name` and a
-`capabilities` array, a `dev` script that starts Vite and takes `--port`,
-`--host`, `--strictPort` and `--base` (and honours `BUILD_BASE_PATH` as the
-base, see `vite.config.ts`), `bun.lock` committed, and the `@doxyme` packages
-from the GitLab npm registry through `bunfig.toml`.
+## Listing
 
-## Running it alone
+`manifest.json` carries the catalogue entry: title, descriptions, icon, card
+and three carousel images. The images are in `public/listing/`; what they were
+made from is in `listing-src/` (the icon is `public/listing/icon.svg`, the card
+and the carousel are HTML pages rendered at 884 × 740 and 1600 × 900, the
+carousel over real screenshots of the app in `listing-src/shots/`).
 
-Bun is the package manager and test runner (`npm`, `pnpm` and `yarn` are
-blocked through `engines`). The `@doxyme` SDK installs from the GitLab npm
-registry (doxyme-core, project 47790772): `bunfig.toml` scopes it and reads
-`GITLAB_NPM_TOKEN` from your shell, so export a token with `read_api` before
-installing. Never write one into the repository.
+doxy.me rebases an applet's `localhost` URL onto wherever the app is served,
+but not image URLs, which must be absolute. The committed manifest points them
+at `http://localhost:8081/listing/…`, right for `bun run dev` on its own.
+Anywhere else, point them at the host that serves them:
+
+```bash
+bun run listing:base https://<box>.blitz.box:<port>/ext-open-clinical-evidence   # a blitz stack
+bun run listing:base https://files.doxy.me/…                                    # once uploaded
+```
+
+## Running it
+
+Bun is the package manager and test runner. The `@doxyme` SDK installs from
+the GitLab npm registry (doxyme-core, project 47790772): `bunfig.toml` scopes
+it and reads `GITLAB_NPM_TOKEN` from your shell. Never write a token into the
+repository.
 
 | Task | Command |
 |------|---------|
@@ -50,27 +82,52 @@ installing. Never write one into the repository.
 | Typecheck, lint, tests | `bun run validate` |
 | Production build | `bun run build` (into `dist/`) |
 
-Opened in a browser, `http://localhost:8081/` shows a page that says what
-this is; the applet itself runs only inside a doxy.me host, which passes it
-`appletId` and `bridgeOrigin`. To see it in a dashboard without blitz,
-sideload it into a dev frontend (never production, where sideloading is off):
+With [blitz](https://gitlab.com/doxyme/cooks/blitz), as a workstream member:
+`blitz <workstream> up` installs it, serves it under
+`/ext-open-clinical-evidence/` on the stack's origin, and registers it in the
+stack's App Library where api-core runs (or sideloads it into the frontend
+where it does not). Add it to the clinic from Apps, Library, then open it from
+the Apps menu in the sidebar.
+
+Without blitz, sideload the dev server into a dev frontend (never production,
+where sideloading is off):
 
 ```
 https://doxy-staging2.me/v2/account/dashboard#sideloadExtension=http://localhost:8081/;<encodeURIComponent(JSON.stringify(manifest))>
 ```
 
-with this repository's `manifest.json` as the manifest. Its applet `url` is
-the dev server's; core rebases `localhost` URLs onto the sideload's base, and
-blitz rewrites any other host to the dev server too, so a deployed app may
-put its hosted URL there and still run from source in a workstream.
+Opened directly, `http://localhost:8081/` shows a page that says what this is;
+the applets run only inside a doxy.me host, which passes them `appletId` and
+`bridgeOrigin`.
+
+## Before it ships
+
+- The manifest must be registered in the Extensions Registry by an engineer.
+- The listing images need a permanent home (the file service), and the
+  manifest their final URLs.
+- The engine is light-themed; in the dark call layout the panel reads as a
+  light sheet beside the video.
+- The app is decision support for clinicians. The notice it shows says so:
+  "Clinician decision support only. Verify all citations and dosing
+  independently. This is not a medical device."
 
 ## Layout
 
 ```
-manifest.json          the app as doxy.me sees it: name, title, capabilities, listing metadata
-package.json           scripts and dependencies; `dev` is what blitz runs
-vite.config.ts         base path from `--base` or BUILD_BASE_PATH; port 8081 alone
-bunfig.toml            the @doxyme scope on the GitLab registry, test preload
-index.html, src/       main.tsx picks App (embedded) or StandalonePreview (a plain browser)
-tests/                 bun test with happy-dom; the toolkit hook is stubbed
+manifest.json          the app as doxy.me sees it: capabilities and listing
+page/, call/           one HTML entry per applet; the host appends its own query string, so a surface is its path
+src/config.ts          the engine's address and the notice text
+src/EvidenceFrame.tsx  the frame, its loading and slow states, the in-call notice
+src/App.tsx            attaches to the host bridge, renders the frame
+public/listing/        icon, card and carousel images
+listing-src/           what those images were rendered from
+scripts/listing-base.ts  repoints the manifest's image URLs
+tests/                 bun test with happy-dom; the toolkit hook is stubbed, the engine never fetched
 ```
+
+What blitz asks of an app repository is in blitz's `CONTRACT.md` § Apps from
+their own repos: `manifest.json` at the root with a string `name` and a
+`capabilities` array, a `dev` script that starts Vite and takes `--port`,
+`--host`, `--strictPort` and `--base` (and honours `BUILD_BASE_PATH`),
+`bun.lock` committed, and the `@doxyme` packages from the GitLab npm registry
+through `bunfig.toml`.

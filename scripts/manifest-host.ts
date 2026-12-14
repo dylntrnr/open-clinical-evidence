@@ -2,7 +2,7 @@
  * Points manifest.json at the host that serves this app.
  *
  *   bun run manifest:host https://<the Pages address>          the deployed app: applets and listing images
- *   bun run manifest:host http://localhost:8081                back to `bun run dev` on its own (what is committed until the app has a home)
+ *   bun run manifest:host http://localhost:8081                `bun run dev` on its own; not for committing, the committed manifest names the deployed app
  *   bun run listing:base https://<box>.blitz.box:<port>/ext-open-clinical-evidence
  *                                                              a blitz stack: listing images only, the applets stay on localhost for blitz to rebase
  */

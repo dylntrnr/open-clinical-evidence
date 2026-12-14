@@ -58,14 +58,17 @@ made from is in `listing-src/` (the icon is `public/listing/icon.svg`, the card
 and the carousel are HTML pages rendered at 884 × 740 and 1600 × 900, the
 carousel over real screenshots of the app in `listing-src/shots/`).
 
-doxy.me rebases an applet's `localhost` URL onto wherever the app is served,
-but not image URLs, which must be absolute. Until the app has a public home the
-committed manifest points everything at `http://localhost:8081`, right for
-`bun run dev` on its own. Anywhere else, point it at the host that serves it:
+The committed manifest points at the deployed app,
+<https://dylntrnr.github.io/open-clinical-evidence/>, so it is ready to publish
+as it is. doxy.me rebases an applet's `localhost` URL onto wherever the app is
+served, but not image URLs, which must be absolute. To work on the app
+elsewhere, point the manifest at the host that serves it, and do not commit
+that:
 
 ```bash
-bun run manifest:host https://<owner>.github.io/<repository>                     # the deployed app: applets and images
-bun run listing:base https://<box>.blitz.box:<port>/ext-open-clinical-evidence   # a blitz stack: images only
+bun run manifest:host http://localhost:8081                                      # `bun run dev` on its own
+bun run listing:base https://<box>.blitz.box:<port>/ext-open-clinical-evidence   # a blitz stack: images only, after the line above
+bun run manifest:host https://dylntrnr.github.io/open-clinical-evidence          # back to the deployed app
 ```
 
 The build carries the images (`/listing/…`), so the deployed app serves its own

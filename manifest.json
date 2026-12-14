@@ -6,13 +6,13 @@
 		{
 			"type": "page-applet",
 			"name": "@doxyme/open-clinical-evidence-page",
-			"url": "http://localhost:8081/page/index.html",
+			"url": "https://dylntrnr.github.io/open-clinical-evidence/page/index.html",
 			"permissions": ["clipboard-write"]
 		},
 		{
 			"type": "sidebar-menu-control",
 			"label": "Clinical Evidence",
-			"icon": "http://localhost:8081/listing/icon.png",
+			"icon": "https://dylntrnr.github.io/open-clinical-evidence/listing/icon.png",
 			"messages": [
 				{
 					"class": "Action",
@@ -24,7 +24,7 @@
 		{
 			"type": "call-frame-applet",
 			"name": "@doxyme/open-clinical-evidence-call",
-			"url": "http://localhost:8081/call/index.html",
+			"url": "https://dylntrnr.github.io/open-clinical-evidence/call/index.html",
 			"layout": "LeftHalf",
 			"permissions": ["clipboard-write"],
 			"header": {
@@ -44,7 +44,7 @@
 		{
 			"type": "apps-dock-control",
 			"label": "Clinical Evidence",
-			"icon": "http://localhost:8081/listing/icon.png",
+			"icon": "https://dylntrnr.github.io/open-clinical-evidence/listing/icon.png",
 			"messages": [
 				{
 					"class": "Action",
@@ -56,22 +56,22 @@
 	],
 	"metadata": {
 		"title": "Open Clinical Evidence",
-		"icon": "http://localhost:8081/listing/icon.png",
-		"cardMedia": "http://localhost:8081/listing/card.png",
+		"icon": "https://dylntrnr.github.io/open-clinical-evidence/listing/icon.png",
+		"cardMedia": "https://dylntrnr.github.io/open-clinical-evidence/listing/card.png",
 		"media": [
 			{
 				"type": "image",
-				"url": "http://localhost:8081/listing/media-1-answers.png",
+				"url": "https://dylntrnr.github.io/open-clinical-evidence/listing/media-1-answers.png",
 				"altText": "A clinical question answered inside doxy.me, with the cited PubMed sources listed beside the answer."
 			},
 			{
 				"type": "image",
-				"url": "http://localhost:8081/listing/media-2-guidelines.png",
+				"url": "https://dylntrnr.github.io/open-clinical-evidence/listing/media-2-guidelines.png",
 				"altText": "The guidelines screen, where a hospital or clinic protocol is added so it is cited alongside the literature."
 			},
 			{
 				"type": "image",
-				"url": "http://localhost:8081/listing/media-3-calculators.png",
+				"url": "https://dylntrnr.github.io/open-clinical-evidence/listing/media-3-calculators.png",
 				"altText": "Point-of-care calculators: CHA2DS2-VASc, the Wells score for pulmonary embolism and Cockcroft-Gault creatinine clearance."
 			}
 		],
